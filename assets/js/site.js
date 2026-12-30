@@ -92,16 +92,27 @@ function initNavigation() {
     return;
   }
 
+  const closeMenu = () => {
+    nav.classList.remove("is-open");
+    toggle.setAttribute("aria-expanded", "false");
+  };
+
   toggle.addEventListener("click", () => {
     const isOpen = nav.classList.toggle("is-open");
     toggle.setAttribute("aria-expanded", String(isOpen));
   });
 
-  nav.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      nav.classList.remove("is-open");
-      toggle.setAttribute("aria-expanded", "false");
-    });
+  document.addEventListener("click", (event) => {
+    if (nav.classList.contains("is-open") && !toggle.contains(event.target)) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && nav.classList.contains("is-open")) {
+      closeMenu();
+      toggle.focus();
+    }
   });
 }
 
@@ -132,9 +143,8 @@ function initCookieBanner() {
   banner.className = "cookie-banner";
   banner.innerHTML = `
     <p>
-      This site uses cookie-free, self-hosted analytics and local browser storage to remember
-      that you dismissed this notice. Learn more in our
-      <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+      We use cookie-free, self-hosted analytics. Your browser remembers you closed this notice.
+      <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
     </p>
     <div class="cookie-actions">
       <button class="button" type="button" data-cookie-choice="acknowledged">Got It</button>
@@ -426,7 +436,7 @@ function openHashTarget() {
     return;
   }
 
-  const target = document.querySelector(window.location.hash);
+  const target = document.getElementById(window.location.hash.slice(1));
   if (!target) {
     return;
   }
@@ -438,7 +448,7 @@ function openHashTarget() {
 
   const comicCard = target.matches(".comic-card") ? target : target.closest(".comic-card");
   if (comicCard) {
-    setComicOpenState(comicCard, true);
+    setComicOpenState(comicCard, true, { instant: true });
   }
 
   window.requestAnimationFrame(() => {
@@ -476,6 +486,23 @@ function initComicsArchive() {
     toggle.setAttribute("aria-controls", panelId);
     toggle.setAttribute("aria-expanded", "false");
 
+    const imageLink = panel.querySelector(".comic-link");
+    const actions = panel.querySelector(".comic-actions");
+    if (imageLink && actions) {
+      const zoom = document.createElement("button");
+      zoom.className = "comic-zoom";
+      zoom.type = "button";
+      zoom.textContent = "Zoom in";
+      imageLink.id = `${card.id}-image`;
+      zoom.setAttribute("aria-controls", imageLink.id);
+      zoom.addEventListener("click", () => {
+        const enlarged = imageLink.classList.toggle("is-zoomed");
+        zoom.textContent = enlarged ? "Fit width" : "Zoom in";
+        imageLink.scrollLeft = 0;
+      });
+      actions.prepend(zoom);
+    }
+
     toggle.addEventListener("click", () => {
       const willOpen = toggle.getAttribute("aria-expanded") !== "true";
       setComicOpenState(card, willOpen);
@@ -483,12 +510,13 @@ function initComicsArchive() {
   });
 
   if (search) {
+    const normalizeTitle = (text) => text.trim().toLowerCase().replace(/[‘’]/g, "'");
     search.addEventListener("input", () => {
-      const query = search.value.trim().toLowerCase();
+      const query = normalizeTitle(search.value);
       let visibleCount = 0;
 
       cards.forEach((card) => {
-        const title = (card.getAttribute("data-title") || "").toLowerCase();
+        const title = normalizeTitle(card.dataset.title || "");
         const matches = !query || title.includes(query);
 
         card.hidden = !matches;
@@ -509,9 +537,10 @@ function initComicsArchive() {
 
   if (expandAll) {
     expandAll.addEventListener("click", () => {
+      // Establish the final layout before lazy loading checks image positions.
       cards.forEach((card) => {
         if (!card.hidden) {
-          setComicOpenState(card, true);
+          setComicOpenState(card, true, { instant: true });
         }
       });
     });
@@ -526,10 +555,19 @@ function initComicsArchive() {
   updateComicCount(count, cards.length);
 }
 
-function setComicOpenState(card, isOpen) {
+function setComicOpenState(card, isOpen, { instant = false } = {}) {
   const toggle = card.querySelector("[data-comic-toggle]");
 
   card.classList.toggle("is-open", isOpen);
+  card.classList.toggle("open-instantly", instant);
+
+  if (!isOpen) {
+    const enlarged = card.querySelector(".comic-link.is-zoomed");
+    if (enlarged) {
+      enlarged.classList.remove("is-zoomed");
+      card.querySelector(".comic-zoom").textContent = "Zoom in";
+    }
+  }
 
   if (toggle) {
     toggle.setAttribute("aria-expanded", String(isOpen));

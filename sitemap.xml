@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://slamcaster.com/</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://slamcaster.com/comics.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <image:image>
       <image:loc>https://slamcaster.com/comics/SC001-eating-in-prison-1-min.png</image:loc>
     </image:image>
@@ -108,6 +108,18 @@
     </image:image>
     <image:image>
       <image:loc>https://slamcaster.com/comics/SC034-theres-something-left-1.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://slamcaster.com/comics/SC035-how-to-avoid-a-fight-in-slamcaster-1.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://slamcaster.com/comics/SC036-wheres-my-money-1.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://slamcaster.com/comics/SC037-prison-photo-1.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://slamcaster.com/comics/SC038-grind-1.png</image:loc>
     </image:image>
   </url>
   <url>
